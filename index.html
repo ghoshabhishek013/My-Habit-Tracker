@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Habit Tracker</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --color-text-primary: #111827;
+      --color-text-secondary: #6B7280;
+      --color-text-tertiary: #9CA3AF;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #F9FAFB;
+      --color-border-primary: #6B7280;
+      --color-border-secondary: #D1D5DB;
+      --color-border-tertiary: #E5E7EB;
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-sans); background: #F3F4F6; min-height: 100vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+    .wrap { padding: 1.5rem 0; max-width: 680px; width: 100%; }
+    .date-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .date-nav { display: flex; align-items: center; gap: 10px; }
+    .date-nav button { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 10px; cursor: pointer; color: var(--color-text-primary); font-size: 14px; }
+    .date-nav button:hover { background: var(--color-background-secondary); }
+    .date-label { font-size: 16px; font-weight: 500; color: var(--color-text-primary); }
+    .today-btn { font-size: 12px; padding: 5px 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: none; cursor: pointer; color: var(--color-text-secondary); }
+    .today-btn:hover { background: var(--color-background-secondary); }
+    .section { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+    .section-title i { font-size: 18px; color: var(--color-text-secondary); }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle { position: relative; width: 40px; height: 22px; cursor: pointer; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--color-border-secondary); border-radius: 11px; transition: background .2s; }
+    .toggle input:checked + .slider { background: #1D9E75; }
+    .slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
+    .toggle input:checked + .slider:before { transform: translateX(18px); }
+    .toggle-label { font-size: 13px; color: var(--color-text-secondary); }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; }
+    .badge-green { background: #E1F5EE; color: #0F6E56; }
+    .badge-blue { background: #E6F1FB; color: #185FA5; }
+    .item-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .item-row input[type=text], .item-row input[type=number] { flex: 1; font-size: 13px; padding: 6px 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+    .item-row input:focus { outline: none; border-color: var(--color-border-primary); }
+    .remove-btn { background: none; border: none; cursor: pointer; color: var(--color-text-tertiary); padding: 4px; border-radius: var(--border-radius-md); font-size: 14px; }
+    .remove-btn:hover { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+    .add-btn { background: none; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 12px; cursor: pointer; color: var(--color-text-secondary); font-size: 12px; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+    .add-btn:hover { background: var(--color-background-secondary); }
+    .media-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .media-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; transition: background .15s; }
+    .media-item:hover { background: var(--color-background-secondary); }
+    .media-item.active { border-color: #9FE1CB; background: #E1F5EE; }
+    .media-item.active .mi-label { color: #0F6E56; }
+    .media-item.active i { color: #0F6E56; }
+    .mi-label { font-size: 13px; color: var(--color-text-secondary); }
+    .mi-input { display: none; width: 100%; }
+    .media-item.active .mi-input { display: block; }
+    .mi-input input { width: 100%; font-size: 12px; padding: 5px 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); margin-top: 5px; }
+    .mi-input input:focus { outline: none; }
+    .media-item i { font-size: 18px; color: var(--color-text-tertiary); margin-top: 1px; }
+    .note-area { width: 100%; min-height: 90px; font-size: 13px; padding: 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); resize: vertical; font-family: var(--font-sans); line-height: 1.6; }
+    .note-area:focus { outline: none; border-color: var(--color-border-primary); }
+    .footer { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; }
+    .save-btn { background: #1D9E75; color: #fff; border: none; border-radius: var(--border-radius-md); padding: 9px 22px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .save-btn:hover { background: #0F6E56; }
+    .save-btn:active { transform: scale(0.98); }
+    .toast { font-size: 13px; color: #0F6E56; opacity: 0; transition: opacity .3s; }
+    .toast.show { opacity: 1; }
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1rem; }
+    .stat-card { background: #ffffff; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1.2; }
+    .stat-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+    .gym-day-pill { display: inline-flex; align-items: center; gap: 5px; background: #E1F5EE; color: #0F6E56; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+    .collapsed-content { display: none; }
+    .collapsed-content.open { display: block; }
+    .section-hint { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="date-bar">
+    <div class="date-nav">
+      <button onclick="changeDate(-1)"><i class="ti ti-chevron-left"></i></button>
+      <span class="date-label" id="dateLabel"></span>
+      <button onclick="changeDate(1)"><i class="ti ti-chevron-right"></i></button>
+    </div>
+    <button class="today-btn" onclick="goToday()">Today</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-val" id="s-gym">—</div><div class="stat-lbl">Gym day</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-study">0</div><div class="stat-lbl">Study sessions</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-media">0</div><div class="stat-lbl">Media consumed</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-streak">0</div><div class="stat-lbl">Day streak</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">
+        <i class="ti ti-barbell"></i> Gym session
+        <span class="gym-day-pill" id="gym-day-pill" style="display:none"><i class="ti ti-flame" style="font-size:13px"></i> Day <span id="gym-day-num">47</span></span>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-label" id="gym-lbl">Off</span>
+        <label class="toggle"><input type="checkbox" id="gym-toggle" onchange="toggleSection('gym')"><span class="slider"></span></label>
+      </div>
+    </div>
+    <div class="collapsed-content" id="gym-content">
+      <p class="section-hint">Log exercises performed today</p>
+      <div id="exercises-list"></div>
+      <button class="add-btn" onclick="addExercise()"><i class="ti ti-plus"></i> Add exercise</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-book"></i> Study sessions</div>
+      <div class="toggle-wrap">
+        <span class="toggle-label" id="study-lbl">Off</span>
+        <label class="toggle"><input type="checkbox" id="study-toggle" onchange="toggleSection('study')"><span class="slider"></span></label>
+      </div>
+    </div>
+    <div class="collapsed-content" id="study-content">
+      <p class="section-hint">Track topics studied and time spent</p>
+      <div id="sessions-list"></div>
+      <button class="add-btn" onclick="addSession()"><i class="ti ti-plus"></i> Add session</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-device-tv"></i> Media & reading</div>
+      <span class="badge badge-blue" id="media-badge">None</span>
+    </div>
+    <div class="media-grid">
+      <div class="media-item" id="mi-movie" onclick="toggleMedia('movie')">
+        <i class="ti ti-movie"></i>
+        <div style="flex:1"><div class="mi-label">Movie</div><div class="mi-input"><input type="text" id="movie-input" placeholder="Title..."></div></div>
+      </div>
+      <div class="media-item" id="mi-series" onclick="toggleMedia('series')">
+        <i class="ti ti-device-tv"></i>
+        <div style="flex:1"><div class="mi-label">Series / show</div><div class="mi-input"><input type="text" id="series-input" placeholder="Title..."></div></div>
+      </div>
+      <div class="media-item" id="mi-book" onclick="toggleMedia('book')">
+        <i class="ti ti-books"></i>
+        <div style="flex:1"><div class="mi-label">Book</div><div class="mi-input"><input type="text" id="book-input" placeholder="Title..."></div></div>
+      </div>
+      <div class="media-item" id="mi-podcast" onclick="toggleMedia('podcast')">
+        <i class="ti ti-microphone"></i>
+        <div style="flex:1"><div class="mi-label">Podcast / audio</div><div class="mi-input"><input type="text" id="podcast-input" placeholder="Title..."></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title"><i class="ti ti-notebook"></i> Anecdote / notes</div>
+    </div>
+    <textarea class="note-area" id="note-area" placeholder="Write anything memorable from today — a thought, a win, a funny moment..."></textarea>
+  </div>
+
+  <div class="footer">
+    <span class="toast" id="toast"><i class="ti ti-circle-check"></i> Saved!</span>
+    <button class="save-btn" onclick="saveDay()"><i class="ti ti-device-floppy"></i> Save day</button>
+  </div>
+</div>
+
+<script>
+  const GYM_START_DAY = 47;
+  const ORIGIN = new Date('2026-06-01T00:00:00');
+
+  let currentDate = new Date();
+  currentDate.setHours(0,0,0,0);
+  let allData = {};
+
+  function dateKey(d) { return d.toISOString().split('T')[0]; }
+
+  function gymDayForDate(d) {
+    const diffDays = Math.round((d - ORIGIN) / 86400000);
+    return GYM_START_DAY + diffDays;
+  }
+
+  function fmt(d) {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.round((d - today) / 86400000);
+    const prefix = diff === 0 ? 'Today — ' : diff === -1 ? 'Yesterday — ' : diff === 1 ? 'Tomorrow — ' : '';
+    return prefix + days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function changeDate(n) { currentDate = new Date(currentDate.getTime() + n * 86400000); loadDay(); }
+  function goToday() { currentDate = new Date(); currentDate.setHours(0,0,0,0); loadDay(); }
+
+  function toggleSection(type) {
+    const tog = document.getElementById(type + '-toggle');
+    const lbl = document.getElementById(type + '-lbl');
+    const content = document.getElementById(type + '-content');
+    lbl.textContent = tog.checked ? 'On' : 'Off';
+    content.classList.toggle('open', tog.checked);
+    if (tog.checked && type === 'gym' && document.getElementById('exercises-list').children.length === 0) addExercise();
+    if (tog.checked && type === 'study' && document.getElementById('sessions-list').children.length === 0) addSession();
+    updateStats();
+  }
+
+  function addExercise() {
+    const list = document.getElementById('exercises-list');
+    const row = document.createElement('div'); row.className = 'item-row';
+    row.innerHTML = `<i class="ti ti-dots-vertical" style="color:var(--color-text-tertiary);font-size:14px"></i><input type="text" placeholder="Exercise name (e.g. Bench press, Squats...)"><button class="remove-btn" onclick="this.parentElement.remove();updateStats()" aria-label="Remove"><i class="ti ti-x"></i></button>`;
+    list.appendChild(row);
+  }
+
+  function addSession() {
+    const list = document.getElementById('sessions-list');
+    const row = document.createElement('div'); row.className = 'item-row';
+    row.innerHTML = `<input type="text" placeholder="Topic / subject studied" style="flex:2"><input type="number" placeholder="mins" min="1" max="480" style="flex:0 0 70px;font-size:13px;padding:6px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary)"><button class="remove-btn" onclick="this.parentElement.remove();updateStats()" aria-label="Remove"><i class="ti ti-x"></i></button>`;
+    list.appendChild(row);
+  }
+
+  let mediaActive = { movie: false, series: false, book: false, podcast: false };
+
+  function toggleMedia(type) {
+    mediaActive[type] = !mediaActive[type];
+    const item = document.getElementById('mi-' + type);
+    item.classList.toggle('active', mediaActive[type]);
+    document.querySelector('#mi-' + type + ' .mi-input').style.display = mediaActive[type] ? 'block' : 'none';
+    updateMediaBadge(); updateStats();
+  }
+
+  function updateMediaBadge() {
+    const count = Object.values(mediaActive).filter(Boolean).length;
+    const b = document.getElementById('media-badge');
+    b.textContent = count === 0 ? 'None' : count + ' logged';
+    b.className = 'badge ' + (count ? 'badge-green' : 'badge-blue');
+  }
+
+  function updateStats() {
+    const gymOn = document.getElementById('gym-toggle').checked;
+    const studyOn = document.getElementById('study-toggle').checked;
+    const sessions = document.getElementById('sessions-list').querySelectorAll('.item-row').length;
+    const mediaCount = Object.values(mediaActive).filter(Boolean).length;
+    const gymDay = gymDayForDate(currentDate);
+    const pill = document.getElementById('gym-day-pill');
+    if (gymOn && gymDay > 0) {
+      document.getElementById('gym-day-num').textContent = gymDay;
+      pill.style.display = 'inline-flex';
+      document.getElementById('s-gym').textContent = 'Day ' + gymDay;
+    } else {
+      pill.style.display = 'none';
+      document.getElementById('s-gym').textContent = gymOn ? 'Day ' + gymDay : '—';
+    }
+    document.getElementById('s-study').textContent = studyOn ? sessions : 0;
+    document.getElementById('s-media').textContent = mediaCount;
+  }
+
+  function getStreak() {
+    let streak = 0, d = new Date(currentDate); d.setHours(0,0,0,0);
+    while (true) {
+      const k = dateKey(d);
+      if (!allData[k]) break;
+      const e = allData[k];
+      if (!e.gymOn && !e.studyOn && !Object.values(e.media || {}).some(Boolean)) break;
+      streak++;
+      d = new Date(d.getTime() - 86400000);
+    }
+    return streak;
+  }
+
+  function saveDay() {
+    const key = dateKey(currentDate);
+    const exercises = Array.from(document.getElementById('exercises-list').querySelectorAll('.item-row'))
+      .map(r => r.querySelector('input[type=text]').value).filter(Boolean);
+    const studyRows = Array.from(document.getElementById('sessions-list').querySelectorAll('.item-row'))
+      .map(r => { const inputs = r.querySelectorAll('input'); return { topic: inputs[0].value, duration: inputs[1].value }; })
+      .filter(r => r.topic);
+    const media = {};
+    ['movie','series','book','podcast'].forEach(t => {
+      if (mediaActive[t]) media[t] = document.getElementById(t + '-input').value || true;
+    });
+    allData[key] = {
+      gymOn: document.getElementById('gym-toggle').checked,
+      exercises,
+      studyOn: document.getElementById('study-toggle').checked,
+      studySessions: studyRows,
+      media,
+      note: document.getElementById('note-area').value,
+      mediaActive: { ...mediaActive }
+    };
+    try { localStorage.setItem('habitData', JSON.stringify(allData)); } catch(e) {}
+    document.getElementById('s-streak').textContent = getStreak();
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function loadDay() {
+    document.getElementById('dateLabel').textContent = fmt(currentDate);
+    const key = dateKey(currentDate);
+    const data = allData[key] || {};
+    const gymOn = data.gymOn || false;
+    document.getElementById('gym-toggle').checked = gymOn;
+    document.getElementById('gym-lbl').textContent = gymOn ? 'On' : 'Off';
+    document.getElementById('gym-content').classList.toggle('open', gymOn);
+    const exList = document.getElementById('exercises-list');
+    exList.innerHTML = '';
+    (data.exercises || []).forEach(ex => {
+      const row = document.createElement('div'); row.className = 'item-row';
+      row.innerHTML = `<i class="ti ti-dots-vertical" style="color:var(--color-text-tertiary);font-size:14px"></i><input type="text" placeholder="Exercise name" value="${ex}"><button class="remove-btn" onclick="this.parentElement.remove();updateStats()" aria-label="Remove"><i class="ti ti-x"></i></button>`;
+      exList.appendChild(row);
+    });
+    const studyOn = data.studyOn || false;
+    document.getElementById('study-toggle').checked = studyOn;
+    document.getElementById('study-lbl').textContent = studyOn ? 'On' : 'Off';
+    document.getElementById('study-content').classList.toggle('open', studyOn);
+    const sesList = document.getElementById('sessions-list');
+    sesList.innerHTML = '';
+    (data.studySessions || []).forEach(s => {
+      const row = document.createElement('div'); row.className = 'item-row';
+      row.innerHTML = `<input type="text" placeholder="Topic / subject studied" style="flex:2" value="${s.topic||''}"><input type="number" placeholder="mins" min="1" max="480" style="flex:0 0 70px;font-size:13px;padding:6px 10px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary)" value="${s.duration||''}"><button class="remove-btn" onclick="this.parentElement.remove();updateStats()" aria-label="Remove"><i class="ti ti-x"></i></button>`;
+      sesList.appendChild(row);
+    });
+    const ma = data.mediaActive || { movie: false, series: false, book: false, podcast: false };
+    ['movie','series','book','podcast'].forEach(t => {
+      mediaActive[t] = ma[t] || false;
+      document.getElementById('mi-' + t).classList.toggle('active', mediaActive[t]);
+      document.querySelector('#mi-' + t + ' .mi-input').style.display = mediaActive[t] ? 'block' : 'none';
+      const val = (data.media || {})[t];
+      document.getElementById(t + '-input').value = (val && val !== true) ? val : '';
+    });
+    updateMediaBadge();
+    document.getElementById('note-area').value = data.note || '';
+    updateStats();
+    document.getElementById('s-streak').textContent = getStreak();
+  }
+
+  try { const saved = localStorage.getItem('habitData'); if (saved) allData = JSON.parse(saved); } catch(e) {}
+  loadDay();
+</script>
+</body>
+</html>
